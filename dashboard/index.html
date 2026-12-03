@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Launch Radar v2 — which pre-token protocol to farm next</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="top">
+  <div class="top-inner">
+    <div>
+      <h1>Launch Radar <span class="v2">v2</span></h1>
+      <p class="tagline">Which pre-token protocol is worth farming next, and what do I do about it.</p>
+    </div>
+    <div class="top-meta">
+      <p>Snapshot <strong id="as-of">—</strong></p>
+      <p>Model <strong>launch-radar-3</strong></p>
+      <p>Sealed DefiLlama data · no network · nothing typed by hand</p>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="stats" id="stats" aria-label="Board totals"></section>
+
+  <section class="spotlight" aria-label="Farm next">
+    <h2>Farm next</h2>
+    <p class="section-note">The three strongest farm signals on the board. Signal weighs size, momentum, durability and breadth; value ranks the board.</p>
+    <div class="spot-cards" id="spot-cards"></div>
+  </section>
+
+  <section class="controls" aria-label="Filter and sort the board">
+    <input id="q" type="search" placeholder="Search name or slug…" autocomplete="off">
+    <select id="f-category" aria-label="Category filter"></select>
+    <select id="f-chain" aria-label="Chain filter"></select>
+    <label class="check"><input id="f-watchlist" type="checkbox"> Watchlist only</label>
+    <select id="f-sort" aria-label="Sort order">
+      <option value="value">Sort: implied value ↓</option>
+      <option value="signal">Sort: farm signal ↓</option>
+      <option value="tvl">Sort: TVL ↓</option>
+      <option value="growth">Sort: 7-day growth ↓</option>
+      <option value="age">Sort: longest with no token ↓</option>
+    </select>
+    <button id="reset" type="button">Reset</button>
+    <span class="count" id="count"></span>
+  </section>
+
+  <section aria-label="Ranked board">
+    <table class="board">
+      <thead>
+        <tr>
+          <th class="num">#</th><th>Protocol</th><th>Category</th><th>Chains</th>
+          <th class="num">TVL</th><th class="num">7d</th><th class="num">Age</th>
+          <th class="num">Peer ×</th><th class="num">Implied value</th><th class="num">Signal</th>
+        </tr>
+      </thead>
+      <tbody id="rows"></tbody>
+    </table>
+    <p class="table-note">Click any row for its detail view: the working behind its implied value and its seven farm steps with cost and time.</p>
+  </section>
+
+  <section class="detail" id="detail" aria-label="Protocol detail" hidden>
+    <div class="detail-head">
+      <div>
+        <h2 id="d-name">—</h2>
+        <p id="d-sub" class="muted">—</p>
+      </div>
+      <button id="d-close" type="button">Close ×</button>
+    </div>
+    <div class="detail-grid">
+      <div>
+        <h3>The working</h3>
+        <p class="muted">Every factor recomputed from the snapshot's own figures. Implied value is this entry's claim, never make.fun's.</p>
+        <table class="working">
+          <tbody id="d-working"></tbody>
+        </table>
+        <p id="d-multiple-src" class="muted small"></p>
+      </div>
+      <div>
+        <h3>How to farm it</h3>
+        <ol class="steps" id="d-steps"></ol>
+        <p class="totals" id="d-totals"></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="live" aria-label="Already trading">
+    <h2>Already trading — set aside at market cap</h2>
+    <p class="section-note">These protocols record a token, so they are not farmable launches. They are shown because they are the peers the multiples are priced from: the board's implied values are calibrated against what tokens like these actually trade at.</p>
+    <table class="board">
+      <thead>
+        <tr><th>Protocol</th><th>Category</th><th class="num">TVL</th><th class="num">Market cap</th><th class="num">Mcap / TVL</th></tr>
+      </thead>
+      <tbody id="live-rows"></tbody>
+    </table>
+  </section>
+
+  <section class="method" aria-label="How the radar works">
+    <h2>How the radar works</h2>
+    <div class="method-grid">
+      <div>
+        <h3>The value model</h3>
+        <p><code>implied value = TVL × peer multiple × growth × age × breadth</code></p>
+        <p id="m-formula-note">—</p>
+        <ul>
+          <li><strong>Peer multiple:</strong> median market-cap / TVL of the snapshot's own tokenized peers, winsorized to the 5th/95th percentiles, then shrunk hierarchically: a category median (4+ peers) pulled toward its family median, else the family median, else the global median. A thin category never prices alone.</li>
+          <li><strong>Growth:</strong> the protocol's own 7-day TVL change, winsorized to −25%…+60%, factor 1 + 0.5 × change / 100.</li>
+          <li><strong>Age:</strong> 0.85 + 0.30 × (1 − exp(−days listed / 540)). Running for years with no token counts for more than a fresh listing.</li>
+          <li><strong>Breadth:</strong> 0.92 + 0.02 × min(chains, 4).</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Peer multiples by family</h3>
+        <table class="working"><tbody id="m-families"></tbody></table>
+        <h3>Reading the board</h3>
+        <ul>
+          <li>The board ranks all <strong id="m-count">—</strong> protocols that pass the snapshot's own pre-token rule, including the full 40-protocol watchlist. It never ranks by TVL alone.</li>
+          <li>“Records no token” means the DefiLlama record carries none — never that the protocol has none.</li>
+          <li>Farm signal (0–100) weighs size 40, momentum 25, durability 20, breadth 15. Steps name their cost and time; totals are estimates, not promises.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p>Launch Radar v2 · built from one sealed DefiLlama snapshot (<span id="f-asof">—</span>) · implied values are the entry's own claims · farm steps are suggestions, not financial advice.</p>
+</footer>
+
+<script src="../data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
